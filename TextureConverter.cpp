@@ -98,9 +98,31 @@ void TextureConverter::SeparateFilePath(const std::wstring& filePath)
 
 void TextureConverter::SaveDDSTextureToFile()
 {
-    metadata_.format = DirectX::MakeSRGB(metadata_.format);
-
     HRESULT result;
+
+    DirectX::ScratchImage mipChain;
+
+    // ミップマップ生成
+    result = DirectX::GenerateMipMaps(scratchImage_.GetImages(), scratchImage_.GetImageCount(), scratchImage_.GetMetadata(), DirectX::TEX_FILTER_DEFAULT, 0, mipChain);
+
+    if (SUCCEEDED(result))
+    {
+        // イメージとメタデータを、ミップマップ版に置き換える
+        scratchImage_ = std::move(mipChain);
+        metadata_ = scratchImage_.GetMetadata();
+    }
+
+    // 圧縮形式に変換
+    DirectX::ScratchImage coverted;
+    result = DirectX::Compress(scratchImage_.GetImages(), scratchImage_.GetImageCount(), metadata_, DXGI_FORMAT_BC7_UNORM_SRGB, DirectX::TEX_COMPRESS_BC7_QUICK | DirectX::TEX_COMPRESS_SRGB_OUT | DirectX::TEX_COMPRESS_PARALLEL, 1.0f, coverted);
+
+    if (SUCCEEDED(result))
+    {
+        scratchImage_ = std::move(coverted);
+        metadata_ = scratchImage_.GetMetadata();
+    }
+
+    metadata_.format = DirectX::MakeSRGB(metadata_.format);
 
     //出力ファイル名を設定する
     std::wstring filePath = directoryPath_ + fileName_ + L".dds";
