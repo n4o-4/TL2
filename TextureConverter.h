@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "externals/DirectXTex/DirectXTex.h"
 
 // テクスチャコンバーター
 class TextureConverter
@@ -27,8 +28,22 @@ private: // 非公開メンバ変数
 	/// <returns>ワイド文字列</returns>
 	static std::wstring ConvertMultiByteStringTOWideString(const std::string& mString);
 
+    void SeparateFilePath(const std::wstring& filePath);
+
 private:
 
 	// 画像の情報
-	DirectXTex
+    DirectX::TexMetadata meradata_;
+
+    // 画像イメージのコンテナ
+    DirectX::ScratchImage scrachiImage_;
+
+    // ディレクトリパス
+    std::wstring directoryPath_;
+
+    // ファイル名（拡張子なし）
+    std::wstring fileName_;
+
+    // 拡張子
+    std::wstring fileExt_;
 };
