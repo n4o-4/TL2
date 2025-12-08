@@ -30,13 +30,15 @@ private: // 非公開メンバ変数
 
     void SeparateFilePath(const std::wstring& filePath);
 
+    void SaveDDSTextureToFile();
+
 private:
 
 	// 画像の情報
-    DirectX::TexMetadata meradata_;
+    DirectX::TexMetadata metadata_;
 
     // 画像イメージのコンテナ
-    DirectX::ScratchImage scrachiImage_;
+    DirectX::ScratchImage scratchImage_;
 
     // ディレクトリパス
     std::wstring directoryPath_;

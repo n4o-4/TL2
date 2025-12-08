@@ -6,8 +6,9 @@ void TextureConverter::ConvertTextureWICToDDS(const std::string& filepath)
 	// テクスチャ読み込む
 	LoadWICTextureFromFile(filepath);
 
-	// DDS 書き出し
+    SaveDDSTextureToFile();
 
+    
 }
 
 void TextureConverter::LoadWICTextureFromFile(const std::string& filePath)
@@ -19,12 +20,14 @@ void TextureConverter::LoadWICTextureFromFile(const std::string& filePath)
     HRESULT result = DirectX::LoadFromWICFile(
         wFilePath.c_str(),
         DirectX::WIC_FLAGS_NONE,
-        &meradata_,
-        scrachiImage_);
+        &metadata_,
+        scratchImage_);
 
     assert(SUCCEEDED(result));
 
     SeparateFilePath(wFilePath);
+
+
 }
 
 std::wstring TextureConverter::ConvertMultiByteStringTOWideString(const std::string& mString)
@@ -77,7 +80,7 @@ void TextureConverter::SeparateFilePath(const std::wstring& filePath)
     }
    
     // 区切り文字'\\'が出てくる一番最後の部分を検索
-    pos1 = exceptExt.rfind('\\');
+    pos1 = exceptExt.rfind('/');
     if (pos1 != std::wstring::npos)
     {
         //区切り文字の前までをディレクトリパスとして保存
@@ -91,4 +94,19 @@ void TextureConverter::SeparateFilePath(const std::wstring& filePath)
     directoryPath_ = L"";
     fileName_ = exceptExt;
 
+}
+
+void TextureConverter::SaveDDSTextureToFile()
+{
+    metadata_.format = DirectX::MakeSRGB(metadata_.format);
+
+    HRESULT result;
+
+    //出力ファイル名を設定する
+    std::wstring filePath = directoryPath_ + fileName_ + L".dds";
+
+    // DDSファイル書き出し
+    result = DirectX::SaveToDDSFile(scratchImage_.GetImages(), scratchImage_.GetImageCount(), metadata_, DirectX::DDS_FLAGS_NONE, filePath.c_str());
+
+    assert(SUCCEEDED(result));
 }
