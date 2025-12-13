@@ -1,15 +1,24 @@
 #include "TextureConverter.h"
 #include <Windows.h>
 
-void TextureConverter::ConvertTextureWICToDDS(const std::string& filepath)
+void TextureConverter::ConvertTextureWICToDDS(const std::string& filepath, int numOptions, char* options[])
 {
-	// テクスチャ読み込む
-	LoadWICTextureFromFile(filepath);
+    // テクスチャ読み込む
+    LoadWICTextureFromFile(filepath);
 
-    SaveDDSTextureToFile();
-
-    
+    SaveDDSTextureToFile(numOptions,options);
 }
+
+void TextureConverter::OutputUsage()
+{
+    printf("画像ファイルをWIC形式からDDS形式に変換します \n");
+    printf("\n");
+    printf("TextureConverter [ドライブ:][パス][ファイル名] [-ml mipLevel]\n");
+    printf("\n");
+    printf("[ドライバ:][パス][ファイル名]: 変換したいWIC形式の画像ファイルを指定します \n");
+    printf("[-ml mipLevel] ミップレベルを指定します。0を指定すると1x1までのフルミップチェーンを生成します");
+}
+
 
 void TextureConverter::LoadWICTextureFromFile(const std::string& filePath)
 {
@@ -96,14 +105,27 @@ void TextureConverter::SeparateFilePath(const std::wstring& filePath)
 
 }
 
-void TextureConverter::SaveDDSTextureToFile()
+void TextureConverter::SaveDDSTextureToFile(int numOptions, char* options[])
 {
     HRESULT result;
+    
+    size_t mipLevel = 0;
+
+    // ミップレベル指定を検索
+    for (int i = 0; i < numOptions; i++)
+    {
+        if (std::string(options[i]) == "-ml")
+        {
+            // ミップレベル指定
+            mipLevel = std::stoi(options[i + 1]);
+            break;
+        }
+    }
 
     DirectX::ScratchImage mipChain;
 
     // ミップマップ生成
-    result = DirectX::GenerateMipMaps(scratchImage_.GetImages(), scratchImage_.GetImageCount(), scratchImage_.GetMetadata(), DirectX::TEX_FILTER_DEFAULT, 0, mipChain);
+    result = DirectX::GenerateMipMaps(scratchImage_.GetImages(), scratchImage_.GetImageCount(), scratchImage_.GetMetadata(), DirectX::TEX_FILTER_DEFAULT, mipLevel, mipChain);
 
     if (SUCCEEDED(result))
     {

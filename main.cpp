@@ -16,7 +16,11 @@ enum Argument
 
 int main(int argc, char* argv[])
 {
-	assert(argc == NumArgument);
+    if (argc < NumArgument)
+    {
+        TextureConverter::OutputUsage();
+        return 0;
+    }
 
 	// COM ライブラリの初期化
 	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -25,8 +29,14 @@ int main(int argc, char* argv[])
 	// テクスチャコンバーター
 	TextureConverter converter;
 
+    // オプションの数
+    int numOptions = argc - NumArgument;
+
+    // オプション配列
+    char** options = argv + NumArgument;
+
 	// テクスチャ変換
-	converter.ConvertTextureWICToDDS(argv[kFilePath]);
+	converter.ConvertTextureWICToDDS(argv[kFilePath],numOptions,options);
 
 	// COM ライブラリの終了
 	CoUninitialize();

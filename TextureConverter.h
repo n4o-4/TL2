@@ -11,7 +11,10 @@ public: // 公開メンバ関数
 	/// テクスチャをWICからDDSに変換する
 	/// </summary>
 	/// <param name="filePath">ファイルパス</param>
-	void ConvertTextureWICToDDS(const std::string& filepath);
+	void ConvertTextureWICToDDS(const std::string& filepath,int numOptions = 0,char* options[] = nullptr);
+
+
+    static void OutputUsage();
 
 private: // 非公開メンバ変数
 
@@ -30,7 +33,8 @@ private: // 非公開メンバ変数
 
     void SeparateFilePath(const std::wstring& filePath);
 
-    void SaveDDSTextureToFile();
+    void SaveDDSTextureToFile(int numOptions,char* options[]);
+
 
 private:
 
